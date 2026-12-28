@@ -1,0 +1,20 @@
+---
+import { asset, ui, type Lang } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  src: string;
+}
+const { src } = Astro.props;
+const t = ui[(Astro.currentLocale ?? 'en') as Lang];
+const url = asset(src);
+const name = src.split('/').pop()!;
+---
+
+<figure class="pdf">
+  <figcaption>
+    <span><Icon name="file" />{name}</span>
+    <a href={url}>{t.openPdf}</a>
+  </figcaption>
+  <iframe src={url} title={name} loading="lazy"></iframe>
+</figure>

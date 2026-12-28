@@ -1,0 +1,18 @@
+---
+// Large Chinese headings: allow line breaks between words only, never inside one.
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const phrases: string[] = [];
+for (const { segment, isWordLike } of new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)) {
+  const previous = phrases.at(-1);
+  // Punctuation stays with the word before it. Neighbouring single characters are
+  // usually one term the segmenter does not know, such as 级联.
+  const joins = !isWordLike || (segment.length === 1 && previous?.length === 1);
+  if (previous && joins) phrases[phrases.length - 1] += segment;
+  else phrases.push(segment);
+}
+---
+
+{Astro.currentLocale === 'zh' ? phrases.map((phrase) => <Fragment>{phrase}<wbr /></Fragment>) : text}

@@ -1,0 +1,17 @@
+---
+// A short process shown as connected steps: a row on wide screens, a column on phones.
+interface Props {
+  steps: [title: string, text: string][];
+}
+---
+
+<ol class="flow">
+  {
+    Astro.props.steps.map(([title, text]) => (
+      <li>
+        <strong>{title}</strong>
+        <span>{text}</span>
+      </li>
+    ))
+  }
+</ol>

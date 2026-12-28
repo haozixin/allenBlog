@@ -1,0 +1,54 @@
+---
+title: "Connecting Software to Farm Equipment: IoT, PLCs and Safe Debugging"
+description: "Making sense of sensor and PLC data, and designing a way to debug that can't touch production equipment by accident."
+date: 2026-12-28
+category: case
+tags: [IoT, Azure, .NET]
+featured: 6
+result: Mock and real modes kept apart
+caseStudy:
+  role: Investigating device data, analysing cloud-to-device messaging needs and designing a local debugging environment
+  stack: Azure IoT Hub, Azure Functions, Cosmos DB, Node-RED, PLC, Docker
+  outcome: Designed a debugging workflow that runs locally and can trace every message, so tests don't affect production equipment
+---
+
+import Flow from '../../../components/Flow.astro';
+
+## What makes it different
+
+When a web page goes wrong, refreshing it may be enough. When a device receives the wrong instruction, what moves could be a real pump or valve.
+
+Alongside the apps and the web platform, I have worked on farm automation at Inform Ag. That meant learning how a reading travels from a sensor in the field to the cloud, and how an instruction gets back to the device.
+
+## How the data travels
+
+<Flow
+  steps={[
+    ['Device', 'Sensors and PLCs'],
+    ['Edge gateway', 'Node-RED converts messages'],
+    ['Cloud', 'Azure IoT Hub and Functions'],
+    ['Storage', 'Telemetry in Cosmos DB'],
+    ['Apps', 'Pages, reports and alarms'],
+  ]}
+/>
+
+When something looks wrong, I check the raw device data in Cosmos DB, including sensor readings, metrics and alarms. It is deeply nested JSON. Only once the structure is clear can you tell whether the device stopped reporting, the format changed, or the app misread it.
+
+Messages going the other way need more care. I helped analyse what is needed to send messages from software to devices, and worked on the integration between Node-RED and PLCs.
+
+## Debugging without causing damage
+
+Debugging directly against production is too risky, so I designed a local workflow:
+
+- **Node-RED runs in Docker**, with no need for a gateway on site.
+- **Mock and real modes are separate**, so tests in mock mode don't affect the production IoT Hub.
+- **Every message has a trace ID**, with a structured record from arrival and conversion to the planned PLC write and the feedback.
+- **Diagnostic APIs and test messages** show what happened in between, so nobody has to guess.
+
+There is another benefit. AI agents can read these records too and help find the problem, still without reaching real equipment.
+
+## Reading other people's systems
+
+I also took over and mapped out sensor projects that include C++ firmware, C# cloud functions and Python operations tools. The limits on a device are nothing like those of a web app: very little storage, a network that comes and goes, compressed data, and a need to confirm that each message really arrived.
+
+I didn't write the firmware, but understanding it has been useful. It faces the same problem I worked on for offline sync in the mobile app: the connection can drop at any time, and every step has to be safe to repeat.

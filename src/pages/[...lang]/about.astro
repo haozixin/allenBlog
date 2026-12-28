@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import profile from '../../assets/profile.png';
+import Pdf from '../../components/Pdf.astro';
+import { Content as En } from '../../content/about/en.md';
+import { Content as Zh } from '../../content/about/zh.md';
+import { langPaths, ui, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = () => langPaths();
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const About = lang === 'en' ? En : Zh;
+---
+
+<Base lang={lang} path="about/" title={t.about}>
+  <header class="page-head">
+    <h1>{t.about}</h1>
+  </header>
+  <div class="prose about">
+    <Image class="portrait" src={profile} alt="Allen Hao" width={220} densities={[1, 2]} />
+    <About />
+    <h2 id="cv">{t.cv}</h2>
+    <Pdf src="cv.pdf" />
+  </div>
+</Base>

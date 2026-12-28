@@ -1,0 +1,20 @@
+---
+import { formatDate, href, ui, type Lang } from '../i18n';
+import { postPath, type Post } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+  post: Post;
+}
+const { lang, post } = Astro.props;
+const { title, description, date, category } = post.data;
+---
+
+<li class="post-row" data-category={category}>
+  <time datetime={formatDate(date)}>{formatDate(date)}</time>
+  <div>
+    <h3><a href={href(lang, postPath(post))}>{title}</a></h3>
+    <p>{description}</p>
+  </div>
+  <span class="category">{ui[lang].categories[category]}</span>
+</li>

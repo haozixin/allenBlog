@@ -1,0 +1,112 @@
+---
+// Illustration for the kidney segmentation paper: a dot-matrix CT slice that gets
+// segmented as a scan line passes.
+import { ui, type Lang } from '../i18n';
+
+const t = ui[(Astro.currentLocale ?? 'en') as Lang];
+---
+
+<figure class="figure">
+  <canvas data-ct style="aspect-ratio: 1 / 0.8" data-kidney={t.kidney} data-tumour={t.tumour} aria-hidden="true"></canvas>
+  <figcaption>{t.ctCaption}</figcaption>
+</figure>
+
+<script>
+  import { colors, FIGURE_FONT, grain, playFigure } from '../lib/figure';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-ct]')!;
+  const { accent, coral, tissue: tissueColor } = colors();
+  const COLUMNS = 64;
+  const SWEEP = 5200;
+  const HOLD = 4200;
+
+  type Kind = 'tissue' | 'kidney' | 'tumour';
+  interface Cell {
+    x: number;
+    y: number;
+    level: number;
+    kind: Kind;
+  }
+
+  const inEllipse = (x: number, y: number, cx: number, cy: number, rx: number, ry: number, angle = 0) => {
+    const dx = x - cx;
+    const dy = y - cy;
+    const u = (dx * Math.cos(angle) + dy * Math.sin(angle)) / rx;
+    const v = (-dx * Math.sin(angle) + dy * Math.cos(angle)) / ry;
+    return u * u + v * v;
+  };
+  /** Anatomy in slice coordinates: x and y run from -1 to 1. */
+  function sample(x: number, y: number): { level: number; kind: Kind } | null {
+    const body = inEllipse(x, y, 0, 0, 0.97, 0.86);
+    if (body > 1) return null;
+    if (inEllipse(x, y, 0.66, 0.06, 0.13, 0.15) < 1) return { level: 0.9, kind: 'tumour' };
+    for (const side of [-1, 1]) {
+      const kidney = inEllipse(x, y, side * 0.5, 0.26, 0.17, 0.27, side * -0.35) < 1;
+      const hilum = inEllipse(x, y, side * 0.33, 0.24, 0.1, 0.11) < 1;
+      if (kidney && !hilum) return { level: 0.78, kind: 'kidney' };
+    }
+    const tissue = (level: number) => ({ level, kind: 'tissue' as const });
+    if (inEllipse(x, y, 0, 0.36, 0.15, 0.16) < 1) return tissue(1); // vertebra
+    if (inEllipse(x, y, 0, 0.62, 0.05, 0.13) < 1) return tissue(0.9); // spinous process
+    if (inEllipse(x, y, 0.07, 0.11, 0.065, 0.075) < 1) return tissue(0.95); // aorta
+    if (inEllipse(x, y, -0.47, -0.28, 0.4, 0.36, 0.3) < 1) return tissue(0.55); // liver
+    if (inEllipse(x, y, 0.42, -0.36, 0.3, 0.22, 0.4) < 1) return tissue(0.42); // stomach
+    if (body > 0.86) return tissue(0.5); // body wall
+    return tissue(0.16);
+  }
+
+  let cells: Cell[] = [];
+  let width = 0;
+  let height = 0;
+  let step = 0;
+
+  function layout(w: number, h: number) {
+    width = w;
+    height = h;
+    step = width / COLUMNS;
+    cells = [];
+    for (let j = 0; j * step < height; j++) {
+      for (let i = 0; i < COLUMNS; i++) {
+        const x = (i + 0.5) * step;
+        const y = (j + 0.5) * step;
+        const hit = sample((x / width) * 2 - 1, (y / height) * 2 - 1);
+        if (hit) cells.push({ x, y, kind: hit.kind, level: hit.level * (0.72 + grain(i, j) * 0.28) });
+      }
+    }
+  }
+
+  function draw(ctx: CanvasRenderingContext2D, elapsed: number) {
+    const progress = Math.min(1, elapsed / SWEEP);
+    const line = progress * width;
+    for (const cell of cells) {
+      const found = cell.kind !== 'tissue' && cell.x < line;
+      const near = Math.max(0, 1 - Math.abs(cell.x - line) / (step * 5)) * (progress < 1 ? 1 : 0);
+      const size = step * (found ? 0.82 : 0.24 + cell.level * 0.46);
+      ctx.globalAlpha = found ? 0.75 + cell.level * 0.25 : Math.min(1, 0.22 + cell.level * 0.6 + near * 0.35);
+      ctx.fillStyle = found ? (cell.kind === 'tumour' ? coral : accent) : tissueColor;
+      ctx.fillRect(cell.x - size / 2, cell.y - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+    if (progress < 1) {
+      ctx.fillStyle = accent;
+      ctx.fillRect(line, 0, 1.5, height);
+    }
+
+    const label = (text: string, x: number, y: number, toX: number, toY: number, color: string) => {
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x * width, y * height);
+      ctx.lineTo(toX * width, toY * height);
+      ctx.stroke();
+      ctx.font = `500 ${Math.max(12, width * 0.024)}px ${FIGURE_FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = toY > y ? 'top' : 'bottom';
+      ctx.fillText(text, toX * width, toY * height + (toY > y ? 5 : -5));
+    };
+    if (progress > 0.36) label(canvas.dataset.kidney!, 0.25, 0.74, 0.2, 0.92, accent);
+    if (progress > 0.92) label(canvas.dataset.tumour!, 0.85, 0.47, 0.9, 0.1, coral);
+  }
+
+  playFigure(canvas, { aspect: 0.8, duration: SWEEP + HOLD, layout, draw });
+</script>

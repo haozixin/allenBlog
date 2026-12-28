@@ -1,0 +1,81 @@
+---
+title: "A Harvest App That Works Without a Signal"
+description: "Letting many phones keep scanning offline, then bringing the data together with nothing lost, nothing doubled and every conflict traceable."
+date: 2026-12-28
+category: case
+tags: [Flutter, .NET, SQL Server, Offline-first]
+featured: 1
+result: Designed for up to 7 days offline
+caseStudy:
+  role: Offline architecture, the Flutter client data layer and the back-end sync API
+  stack: Flutter, Drift, SQLite, ASP.NET Core, SQL Server
+  outcome: In field testing, offline scanning and automatic sync after reconnecting both worked as expected
+---
+
+import Flow from '../../../components/Flow.astro';
+
+## The problem
+
+There is often no network where the harvest happens, and workers can't stop and wait for one.
+
+The harder part is that one lug passes through several people and several phones. Suppose one worker scans it with no signal. Another moves it to a new location online. The first phone reconnects two hours later. Which one should the system believe?
+
+I set three goals: work normally offline, lose and duplicate nothing after reconnecting, and be able to explain what happened when records disagree.
+
+## How it flows
+
+<Flow
+  steps={[
+    ['Scan', 'Saved to the local database first'],
+    ['Queue', 'Added to a durable upload queue'],
+    ['Upload', 'Sent in batches, retried on failure'],
+    ['Merge', 'Deduplicated, every event kept'],
+    ['Review', 'Unclear cases go to a person'],
+  ]}
+/>
+
+## The decisions that mattered
+
+### Save locally first, upload second
+
+Every scan goes into SQLite on the phone, so the screen never waits for the network. The upload queue is stored there too. If the connection drops or the app closes, anything not yet sent is still there.
+
+Sync starts in three ways: when there is new data, from the background, and when the user asks for it. After a failure, the wait between attempts grows, so the phone doesn't keep trying in vain where the signal is poor. Workers can see what is still waiting and when the last sync happened.
+
+### Uploading twice must count once
+
+When a connection breaks halfway, the phone can't know whether the server received the data. It has to send it again. Repeated uploads are therefore normal, not an error.
+
+I used unique IDs and content hashes to recognise repeats. On the database side, short transactions and application locks keep devices from interfering with each other when they change the same object. If a few records in a batch fail, only those come back with errors. The rest succeed.
+
+### Keep the history, not just the result
+
+If the system stores only where a lug is now, the next update erases what happened before.
+
+So every scan is saved as an event, and the current state is worked out from the latest one. When something looks wrong, the history shows who handled the lug and where it went.
+
+### Download only what changed
+
+Farm data and scan history add up, and downloading everything each time isn't realistic on a weak connection. I used SQL Server `rowversion` for incremental downloads: everything on the first sync, then only the rows that changed.
+
+### Don't fully trust the phone's clock
+
+A phone's time can be wrong, or changed by the user, yet the order of events matters. While offline, the app starts from the last known server time and adds the time that has actually passed on the device, instead of reading the system clock.
+
+### When it's unclear, ask a person
+
+Some conflicts have no correct automatic answer, such as an old code being reused, or two phones each creating a record for the same code.
+
+I listed the combinations of state and action one by one, more than 40 of them, and marked which could be handled automatically and which needed a person. Those that need a decision go to one review screen, instead of one record quietly replacing the other.
+
+## Options I compared
+
+For processing data after it reaches the server, I compared direct synchronous handling, a background worker, Azure Service Bus and a transactional outbox.
+
+The question I cared about most was simple: if this fails halfway, is it safe to run again? Archiving uploads, the order of database commits and idempotency were all designed around that.
+
+## The result
+
+In field testing on farms, offline scanning and automatic sync both worked as expected, and repeated scans were recognised.
+
+The key to the whole design was treating a lost connection as a starting assumption, not as an error to handle.

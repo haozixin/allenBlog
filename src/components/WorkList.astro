@@ -1,0 +1,28 @@
+---
+import { href, type Lang } from '../i18n';
+import { postPath, type Post } from '../lib/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  posts: Post[];
+}
+const { lang, posts } = Astro.props;
+---
+
+<ul class="work">
+  {
+    posts.map((post) => (
+      <li>
+        <a href={href(lang, postPath(post))}>
+          <p class="result">{post.data.result}</p>
+          <div>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+          </div>
+          <Icon name="arrow" />
+        </a>
+      </li>
+    ))
+  }
+</ul>

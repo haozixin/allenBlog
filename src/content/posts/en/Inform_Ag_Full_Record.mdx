@@ -1,0 +1,139 @@
+---
+title: "My Full Work Record at Inform Ag"
+description: "From mobile to back end, cloud releases, IoT and AI-assisted development: what I have done, what I used, and how the role grew."
+date: 2026-12-28
+category: work
+tags: [Flutter, .NET, SQL Server, Azure, DevOps, IoT, AI Agents]
+---
+
+This is the detailed version: what I have worked on from June 2025 to now, organised by area. For a quick introduction, start with [the overview](../Inform_Ag/). To see how specific problems were solved, follow the case study at the end of each section.
+
+## How the role grew
+
+| Period | Focus |
+|---|---|
+| 2025 | Mobile and device APIs. Late in the year, the Shorebird production hotfix process and Android distribution with Codemagic |
+| First half of 2026 | Farm automation: PLC and sensor data, Cosmos DB, IoT Hub and Azure Functions |
+| Second half of 2026 | The Harvest app, authentication, store releases, offline architecture and back-end sync, along with OPS web, reports and Azure environments |
+| November to December 2026 | Main responsibility for developing and maintaining OPS, Harvest and the Admin Panel. Took over deployment, database migration and reporting platform processes, and completed the batch scanning release |
+
+## Flutter mobile
+
+**Product development**
+
+- Built field workflows around QR codes and barcodes: receiving, scanning and locating lugs and pallets, recording pickers, blocks and locations, and viewing history and inventory.
+- Supported multiple farms, tenants and environments, and handled unknown codes, repeated scans, existing objects and batch assignment.
+- Maintained platform compatibility: upgraded the Mapbox SDK from 2.12 to 2.17, and adapted the app for Android target SDK 34/35 and iOS 15.
+- Investigated differences in data structure between the app, real APIs and mock APIs, and between environments.
+
+**Authentication and configuration**
+
+- Used Microsoft Entra / Azure AD B2C and MSAL for mobile sign-in, covering user flows, token refresh and session recovery.
+- Separated local data by tenant, account and environment, reducing the risk of data mixing on shared devices.
+- Managed non-sensitive settings with Firebase Remote Config, so a new checkout needs less manual setup.
+- Diagnosed problems in released apps with Crashlytics and Sentry.
+
+**Signing and releases**
+
+- Maintained test and production channels in App Store Connect, TestFlight and Google Play Console, including certificates, provisioning profiles and API level changes.
+- Configured and maintained Codemagic builds, and supported Apple Unlisted App distribution.
+- Set up the Shorebird hotfix process: internal test accounts first, then everyone, with rollback when needed.
+
+Case study: [Releases, hotfixes and production support](../Inform_Ag_Releases/)
+
+## Offline sync and data architecture
+
+**On the phone**
+
+- Built the local data layer, offline sessions and sync coordinator with Flutter, Drift and SQLite, covering first-time setup and incremental sync.
+- Designed for up to 7 days of offline work, combining device uptime with server time to deal with unreliable phone clocks.
+- Designed a durable upload queue that combines event triggers, background sync, exponential backoff and manual sync.
+- Designed sync progress, last sync time and storage space warnings.
+
+**On the server**
+
+- Used ASP.NET Core and SQL Server to receive batched uploads, with partial success and errors returned per record.
+- Removed duplicates with unique IDs and content hashes, and handled concurrency and retries with short transactions and application locks.
+- Used `rowversion` for incremental downloads to avoid sending the same data twice.
+- Made scan events the authoritative history, with current inventory worked out from the latest event for each object.
+- Compared synchronous processing, background workers, Azure Service Bus, Peek-Lock and the transactional outbox pattern.
+
+**Conflicts across devices**
+
+- Mapped more than 40 combinations of state and action, and designed a central review process for people to resolve them.
+- Handled reused codes, duplicate creation and matching with existing objects, keeping the full history.
+- Designed deduplication, ordering, review preview and submission for the upload API, separating unusual data from normal sync.
+
+Case study: [A harvest app that works without a signal](../Inform_Ag_Offline_Sync/)
+
+## Batch scanning and inventory
+
+- Developed scanning of many codes on one A4 sheet. The design target was 50 or more, and testing reached 54 in one photo, in about 2 to 3 seconds online.
+- Combined photo-based recognition, image segmentation, local enlargement and two recognition engines, with support for retakes and smoother visual transitions.
+- Unified the logic for single and multiple codes, so unknown and existing codes behave consistently.
+- Made it quick to create records for new codes, online or offline, with one set of details applied to many objects.
+- Handled repeated scans, objects that belong to another batch, manual merging and history.
+- Mapped how containers, batches and locations relate in real operations, including transfers, stacking, storage after water cooling and topping up half pallets.
+- Used field feedback to join creating an object, choosing a batch and setting a location into one flow, with named batches.
+
+Case study: [Reading 50+ codes from one photo](../Inform_Ag_Batch_Scanning/)
+
+## OPS web, back end and reports
+
+- Improved time zones, default equipment, number precision, layout, menus, printing, fertigation name length and spray dropdown grouping.
+- Made dates follow the browser's local format, and handled time zone differences between farms, devices and reports.
+- Traced how weather data is read, showing "Not available" clearly when coordinates are missing.
+- Added and maintained GA4 features, including account switching.
+- Supported and validated historical snapshots in fertiliser reports, so old reports still show the original records after blocks, varieties or crops change.
+- Defined how to verify reports, PDFs, filters, APIs, database fields and migrations.
+- Investigated bulk imports that bypassed number generation, and proposed enforcing the rule in the database.
+- Worked with product, testing and business colleagues on mock-ups, design, acceptance and releases, breaking feedback into trackable tasks.
+- Investigated differences in data access between Admin Panel accounts, and mapped the permission, back-end and database layers.
+
+Case study: [A farm platform where last year's report stays last year's](../Inform_Ag_OPS_Platform/)
+
+## Cloud releases and production support
+
+- Managed code, tasks, pull requests, pipelines and versions in Azure DevOps, and investigated pipelines that didn't trigger or had missing settings.
+- Managed deployment, verification, swaps and rollback for web and API with Azure App Service deployment slots, including the risk to background queues during a swap.
+- Handled differences between development, staging and production, confirming API and database connections before release.
+- Took over and documented EF Core production migrations, reporting platform releases, and the Admin Panel's repository, cloud resources and runbooks.
+- Used Entra to manage application identities and service principals, including permissions and API access.
+- Contributed to OPS 7.5.0, OPS 7.6.0 and Harvest 2.1.6, and argued for monthly releases tested as a set.
+- Helped define when to use a hotfix and when to roll back.
+- Identified how the App Service Always On setting affects background jobs, and analysed the reliability of asynchronous work.
+- Investigated production configuration and data issues site by site, separated software problems from hardware ones, and suggested ways to stop settings being overwritten by mistake.
+
+Case study: [Releases, hotfixes and production support](../Inform_Ag_Releases/)
+
+## IoT and farm automation
+
+- Used Cosmos DB to inspect PLC and sensor telemetry, including alarms, readings and metrics.
+- Studied and mapped how Azure Functions and IoT Hub send messages from the cloud to devices.
+- Took part in Node-RED and PLC integration, device messaging requirements, device configuration and investigations across teams.
+- Mapped sensor projects that include C++ firmware on ESP32 and ATmega, C# cloud functions, and Python tools for firmware management and device monitoring.
+- Learned how devices handle local caching, compact encoding, asynchronous confirmation and message order, along with firmware size and update limits.
+
+Case study: [Connecting software to farm equipment](../Inform_Ag_IoT/)
+
+## AI-native development
+
+- Used Codex intensively on Flutter and ASP.NET Core projects, with Claude Code and ChatGPT for system design, code investigation and technical decisions.
+- Wrote AGENTS.md, CLAUDE.md and reusable skills that record architecture, conventions, test commands and safety limits.
+- Designed a continuous workflow covering API checks, implementation, testing, deployment to development, authentication and verification after deployment.
+- Designed MCP tool interfaces that give agents controlled access to APIs, logs and development environments.
+- Designed automated end-to-end tests for Flutter with Patrol.
+- Designed a local debugging environment for Node-RED and PLCs, with structured records that help agents find problems.
+- Explored parallel development with several agents, cloud-based agents, and working on remote device code over SSH.
+
+Case study: [How I use AI agents in everyday development](../Inform_Ag_AI_Workflow/)
+
+## Technology at a glance
+
+| Area | Technology |
+|---|---|
+| Mobile | Flutter, Dart, Android, iOS, Drift, SQLite, Mapbox, QR and barcodes, MSAL, Crashlytics, Sentry, Remote Config, Shorebird, Codemagic |
+| Back end and data | C#, ASP.NET Core, REST API, SQL Server, EF Core, Cosmos DB, transactions and concurrency, idempotent design, event history |
+| Cloud and delivery | Azure DevOps, Git, CI/CD, App Service, deployment slots, Azure Functions, Entra ID, Azure AD B2C, IoT Hub |
+| AI development | Codex, Claude Code, AGENTS.md, Skills, MCP, Git Worktree, Patrol, Docker |
+| Domain | Agricultural software, harvest and inventory, multi-tenant SaaS, offline-first, batch scanning, PLC, Node-RED, telemetry |

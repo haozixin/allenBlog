@@ -1,0 +1,129 @@
+---
+import { href, ui, type Lang } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<dialog
+  id="search"
+  class="search"
+  aria-label={t.search}
+  data-index={href(lang, 'search.json')}
+  data-hint={t.searchHint}
+  data-loading={t.searchLoading}
+  data-error={t.searchError}
+  data-none={t.searchNone}
+>
+  <div class="search-bar">
+    <Icon name="search" />
+    <input type="search" placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} autocomplete="off" />
+    <button type="button" class="icon-button" data-close aria-label={t.close}><Icon name="close" /></button>
+  </div>
+  <p class="search-status" role="status">{t.searchHint}</p>
+  <ul class="search-results"></ul>
+</dialog>
+
+<script>
+  interface Entry {
+    title: string;
+    description: string;
+    url: string;
+    category: string;
+    tags: string;
+    text: string;
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('#search')!;
+  const input = dialog.querySelector('input')!;
+  const status = dialog.querySelector<HTMLElement>('.search-status')!;
+  const list = dialog.querySelector<HTMLUListElement>('.search-results')!;
+  const messages = dialog.dataset;
+  let entries: Entry[] | undefined;
+
+  function setStatus(text = '') {
+    status.textContent = text;
+    status.hidden = !text;
+  }
+
+  function score(entry: Entry, words: string[]) {
+    let total = 0;
+    for (const word of words) {
+      const inTitle = entry.title.toLowerCase().includes(word);
+      const inMeta = `${entry.tags} ${entry.category} ${entry.description}`.toLowerCase().includes(word);
+      const inText = entry.text.toLowerCase().includes(word);
+      if (!inTitle && !inMeta && !inText) return 0;
+      total += (inTitle ? 9 : 0) + (inMeta ? 3 : 0) + (inText ? 1 : 0);
+    }
+    return total;
+  }
+
+  function render() {
+    list.replaceChildren();
+    if (!entries) return;
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return setStatus(messages.hint);
+
+    const hits = entries
+      .map((entry) => ({ entry, score: score(entry, words) }))
+      .filter((hit) => hit.score > 0)
+      .sort((a, b) => b.score - a.score);
+    setStatus(hits.length ? '' : messages.none);
+
+    for (const { entry } of hits) {
+      const link = document.createElement('a');
+      link.href = entry.url;
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const description = document.createElement('span');
+      description.textContent = entry.description;
+      link.append(title, description);
+      const item = document.createElement('li');
+      item.append(link);
+      list.append(item);
+    }
+  }
+
+  async function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+    if (entries) return;
+    setStatus(messages.loading);
+    try {
+      const response = await fetch(messages.index!);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      entries = await response.json();
+      render();
+    } catch (error) {
+      // A failed load must not look like "no results".
+      console.error('Search index failed to load', error);
+      setStatus(messages.error);
+    }
+  }
+
+  input.addEventListener('input', render);
+  document.querySelectorAll('[data-open-search]').forEach((button) => button.addEventListener('click', open));
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    }
+  });
+
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const stops = [input, ...list.querySelectorAll('a')];
+    const index = stops.indexOf(document.activeElement as HTMLAnchorElement);
+    const next = stops[index + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  });
+</script>

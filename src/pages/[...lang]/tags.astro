@@ -1,0 +1,40 @@
+---
+import PostRow from '../../components/PostRow.astro';
+import { langPaths, tagId, tagLabel, ui, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { getPosts, type Post } from '../../lib/posts';
+
+export const getStaticPaths = () => langPaths();
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const byTag = new Map<string, Post[]>();
+for (const post of await getPosts(lang)) {
+  for (const tag of post.data.tags) byTag.set(tag, [...(byTag.get(tag) ?? []), post]);
+}
+const tags = [...byTag].sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b));
+---
+
+<Base lang={lang} path="tags/" title={t.tags} description={t.tagsIntro}>
+  <header class="page-head">
+    <h1>{t.tags}</h1>
+    <p>{t.tagsIntro}</p>
+  </header>
+  <nav class="filters" aria-label={t.tags}>
+    {tags.map(([tag, posts]) => <a href={`#${tagId(tag)}`}>{tagLabel(lang, tag)} <span>{posts.length}</span></a>)}
+  </nav>
+  {
+    tags.map(([tag, posts]) => (
+      <section class="year" id={tagId(tag)}>
+        <h2>{tagLabel(lang, tag)}</h2>
+        <ul class="post-list">
+          {posts.map((post) => (
+            <PostRow lang={lang} post={post} />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

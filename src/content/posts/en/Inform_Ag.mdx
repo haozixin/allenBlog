@@ -1,0 +1,57 @@
+---
+title: "Building Farm Software at Inform Ag"
+description: "Working on GrowData OPS and Harvest for farms: a scanning app that works offline, the systems behind it, and releases."
+date: 2026-12-28
+category: work
+tags: [Flutter, .NET, Azure, AI Agents]
+experience: { org: Inform Ag, role: Software development, period: Jun 2025 – present }
+---
+
+Inform Ag is an agricultural technology company. I have been developing software for it in Melbourne since June 2025, mainly on two products:
+
+- **GrowData OPS:** a farm management platform. Farms use it to record daily work such as fertilising and spraying, and to view reports.
+- **Harvest:** a mobile app for the harvest itself. Workers scan the codes on lugs and pallets to record picking, transfers and storage.
+
+## What I do
+
+I started out mainly on the Flutter app, and the work gradually grew to cover the whole path:
+
+- **Mobile:** building the Android and iOS apps in Flutter, including scanning, harvest records and inventory, and packaging them for the app stores.
+- **Back end:** writing APIs and data synchronisation with ASP.NET Core and SQL Server.
+- **Web:** improving features and reports in OPS, and fixing details such as time zones, number precision and printing.
+- **Releases and operations:** deploying and rolling back versions on Azure, and investigating problems in production.
+
+## Two projects that show the work
+
+### No signal, but the work goes on
+
+Farms often have no network, and a harvest doesn't stop to wait for one. So Harvest saves every scan on the phone first, then uploads it automatically when the connection returns.
+
+The hard part is that several phones may be handling the same lug, and some of them reconnect much later than others. A repeated upload must not count twice, and the order of events has to stay right. When the system can't tell what happened, it asks a person instead of quietly overwriting one of the records.
+
+### One photo for a whole batch
+
+Scanning codes one at a time is slow, so we built batch scanning: take one photo and read every code in it. Small, tightly packed codes are difficult, so we cut the image up, enlarge parts of it and run two recognition engines together. Anything missed can be photographed again.
+
+In testing, a single photo read up to 54 codes, in about 2 to 3 seconds when online. Real results depend on the light and the device. The feature is live in the Android and Apple app stores.
+
+For the details, read the case studies on [offline sync](../Inform_Ag_Offline_Sync/) and [batch scanning](../Inform_Ag_Batch_Scanning/).
+
+## How I use AI to write code
+
+I use Codex and Claude Code every day to read code, write implementations and run tests. With several products to look after, that saves a lot of searching back and forth.
+
+I explain the background, limits and acceptance criteria first, and I read through the changes myself afterwards. Decisions about the database and production are not something I hand over.
+
+The workflow and examples are in [this case study](../Inform_Ag_AI_Workflow/).
+
+## Read more
+
+- [A harvest app that works without a signal](../Inform_Ag_Offline_Sync/)
+- [Reading 50+ codes from one photo](../Inform_Ag_Batch_Scanning/)
+- [From code to the farm: releases, hotfixes and production support](../Inform_Ag_Releases/)
+- [A farm platform where last year's report stays last year's](../Inform_Ag_OPS_Platform/)
+- [How I use AI agents in everyday development](../Inform_Ag_AI_Workflow/)
+- [Connecting software to farm equipment: IoT, PLCs and safe debugging](../Inform_Ag_IoT/)
+
+How the role changed, everything I worked on and the full technology list are in [my full work record](../Inform_Ag_Full_Record/).

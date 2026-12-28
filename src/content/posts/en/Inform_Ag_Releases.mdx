@@ -1,0 +1,63 @@
+---
+title: "From Code to the Farm: Releases, Hotfixes and Production Support"
+description: "Getting web, API, database and mobile changes live safely, and knowing when to fix and when to roll back."
+date: 2026-12-28
+category: case
+tags: [Azure, DevOps, Flutter]
+featured: 3
+result: Web, API, Android and iOS
+caseStudy:
+  role: Web and API deployment, database migrations, app store releases, hotfixes and production investigation
+  stack: Azure App Service, Azure DevOps, EF Core, Codemagic, Shorebird, TestFlight, Google Play Console
+  outcome: Contributed to OPS 7.5.0 and 7.6.0 and Harvest 2.1.6, and set up a mobile hotfix process that goes to testers before everyone else
+---
+
+import Flow from '../../../components/Flow.astro';
+
+## The problem
+
+Writing the code is half the job. Our products include a web app, back-end APIs, a database, and Android and iOS apps, and each goes live at its own pace. A web app can be replaced in minutes. A mobile app has to pass store review, and people may not update straight away.
+
+Farm work doesn't pause for any of this. So before each release, I want to know the answer to one question: if this goes wrong, how do we get back?
+
+## Web and API: verify, then switch
+
+<Flow
+  steps={[
+    ['Build', 'Azure DevOps pipeline'],
+    ['Passive slot', 'Deployed without user traffic'],
+    ['Verify', 'Config, API and database links'],
+    ['Swap', 'New and old versions trade places'],
+    ['Watch', 'Swap back if needed'],
+  ]}
+/>
+
+We use Azure App Service deployment slots. A new version goes to the side with no user traffic, and the two are swapped once it has been verified. The old version is still there, so going back is quick.
+
+Two things are easy to overlook:
+
+- **The database doesn't roll back with the code.** Code can be swapped back in one step, but a changed table can't. Migrations need their own plan and their own checks.
+- **Background jobs don't care which slot is live.** The passive slot has no users, but its background jobs may already be working on real data. Before testing, I confirm which environment it is connected to.
+
+## Mobile: two different routes
+
+**Full releases** go through the app stores. I maintain the test and production channels in TestFlight and Google Play, automate builds with Codemagic, and deal with signing certificates, provisioning profiles and platform version changes.
+
+**Urgent fixes** go through Shorebird, without waiting for store review. To avoid turning one problem into two, I set up a staged process: a patch goes to internal test accounts first, then to everyone once it is confirmed. It can be rolled back from the console.
+
+## Fix it, or roll it back?
+
+I helped define how the team decides:
+
+| Situation | Action |
+|---|---|
+| A defect affecting one customer | Ship a hotfix |
+| A serious issue affecting several customers | Roll back first, then find the cause |
+
+I have also argued for monthly releases that are tested together, instead of scattered ones. When changes arrive as a set, they can be tested properly.
+
+## Investigating production
+
+On one occasion, data from several sites looked wrong. I checked each site's device settings against the database, separated software configuration problems from possible hardware faults, fixed what could be fixed, and wrote up the cause and suggested improvements.
+
+My habit is to find out what is actually broken before changing anything. Problems that look identical often have completely different causes.

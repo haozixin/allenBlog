@@ -1,0 +1,39 @@
+---
+// Site-wide directory: every post, grouped by category.
+import { CATEGORIES, href, ui, type Lang } from '../i18n';
+import { getPosts, postPath } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+  current?: string;
+}
+const { lang, current } = Astro.props;
+const t = ui[lang];
+const posts = await getPosts(lang);
+---
+
+<nav class="directory" aria-label={t.directory}>
+  {
+    CATEGORIES.map((category) => {
+      const items = posts.filter((post) => post.data.category === category);
+      return (
+        <section>
+          <h2>
+            <a href={`${href(lang, 'archive/')}#${category}`}>
+              {t.categories[category]} <span>{items.length}</span>
+            </a>
+          </h2>
+          <ul>
+            {items.map((post) => (
+              <li>
+                <a href={href(lang, postPath(post))} aria-current={postPath(post) === current ? 'page' : undefined}>
+                  {post.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })
+  }
+</nav>

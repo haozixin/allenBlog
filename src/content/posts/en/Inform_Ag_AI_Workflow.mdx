@@ -1,0 +1,56 @@
+---
+title: "How I Use AI Agents in Everyday Development"
+description: "Letting Codex and Claude Code read, build and test, while keeping the judgement and responsibility myself."
+date: 2026-12-28
+category: case
+tags: [AI Agents, Testing, DevOps]
+featured: 5
+result: From requirement to verified change
+caseStudy:
+  role: Designing AI-assisted workflows for development, testing and investigation, and using them every day
+  stack: Codex, Claude Code, AGENTS.md, Skills, MCP, Patrol, Docker, Git Worktree
+  outcome: One way of working that supports daily development across several Flutter and ASP.NET Core products
+---
+
+import Flow from '../../../components/Flow.astro';
+
+I use Codex and Claude Code every day on Flutter and ASP.NET Core projects. They read the repository, edit files and run tests, which is very different from asking a chat window for a piece of code.
+
+Over time I found that good results depend less on clever prompts. What matters is whether the agent has the right background, and whether it can check its own work.
+
+## How one task moves through
+
+<Flow
+  steps={[
+    ['Define', 'Problem, limits, acceptance criteria'],
+    ['Read', 'Find what really needs to change'],
+    ['Build small', 'Each step can be checked alone'],
+    ['Verify', 'Build, test and fix failures'],
+    ['Review', 'I read the diff before merging'],
+  ]}
+/>
+
+The first two steps matter most. I ask the agent to explain the cause from the code, with evidence, before it proposes a change. Without that, AI can very confidently fix a problem that doesn't exist.
+
+## Helping it understand the project
+
+- **AGENTS.md and CLAUDE.md** describe the structure, coding rules, build and test commands, and what must not be touched.
+- **Skills** turn repeated work into fixed steps, such as investigating a bug, checking an API or migrating a database.
+- **Scripts and MCP** handle the predictable parts. Judgement goes to the agent. Anything that should be the same every time goes to a tool.
+- **Git Worktree** keeps tasks apart, so agents can work on features, fixes or tests for different products separately.
+
+## Some real examples
+
+**A date format bug.** Dates looked different across browsers, and the obvious guess was the browser's language setting. I didn't hand that guess to the agent. I asked it to start again from the source code, browser behaviour and the business need, then turned the findings into a ticket a product manager could follow.
+
+**Flutter end-to-end tests.** I designed a workflow around Patrol. The agent reads the acceptance criteria and the interface code, writes a test and runs it in an emulator. It then works out whether a failure comes from the app or the test, fixes it and runs it again. Cameras, real barcodes and lost connections still need testing by hand.
+
+**Debugging industrial devices.** I designed a local Docker environment with separate mock and real modes and structured logs, so an agent can follow a message without touching production equipment. There is more in [this case study](../Inform_Ag_IoT/).
+
+**Recovering an old database.** For a damaged legacy database file, I designed a process that starts with analysis, separates what can be recovered from what can't, works only on copies, and checks the result for completeness.
+
+## What I don't hand over
+
+Database design, permissions and whether something is ready to ship are my decisions. Agents can't go around the release process either. What needs testing still gets tested, and what needs approval still gets approved.
+
+People often ask how many times faster this is. I haven't measured it properly, so I won't give a number. What I can say is that reading unfamiliar code, writing tests and tracking down problems take less of my time, which leaves more for the parts that need judgement.

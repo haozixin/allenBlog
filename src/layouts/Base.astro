@@ -1,0 +1,127 @@
+---
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import '../styles/global.css';
+import Directory from '../components/Directory.astro';
+import Icon from '../components/Icon.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { asset, href, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Page path without the language prefix, e.g. 'about/'. */
+  path: string;
+  title?: string;
+  description?: string;
+  /** Show the directory as a fixed left column on wide screens. */
+  sidebar?: boolean;
+}
+const { lang, path, title, description, sidebar = true } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'en' ? 'zh' : 'en';
+const absolute = (l: Lang) => new URL(href(l, path), Astro.site).href;
+const pageTitle = title ? `${title} | ${t.siteTitle}` : t.siteTitle;
+const pageDescription = description ?? t.siteDescription;
+const nav = [
+  ['archive/', t.posts],
+  ['tags/', t.tags],
+  ['about/', t.about],
+] as const;
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={title ?? t.siteTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={absolute(lang)} />
+    <meta name="theme-color" content="#0b1117" />
+    <link rel="canonical" href={absolute(lang)} />
+    <link rel="alternate" hreflang="en" href={absolute('en')} />
+    <link rel="alternate" hreflang="zh-CN" href={absolute('zh')} />
+    <link rel="alternate" hreflang="x-default" href={absolute('en')} />
+    <link rel="alternate" type="application/rss+xml" title={t.siteTitle} href={href(lang, 'feed.xml')} />
+    <link rel="icon" href={asset('images/favicon.ico')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="topbar">
+      <a class="wordmark" href={href(lang)}>Allen Hao</a>
+      <nav class="topnav">
+        {nav.map(([to, label]) => <a href={href(lang, to)} aria-current={to === path ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <div class="tools">
+        <button type="button" class="search-button" data-open-search aria-label={t.search}>
+          <Icon name="search" /><span>{t.search}</span><kbd>⌘K</kbd>
+        </button>
+        <a class="lang" href={href(other, path)} hreflang={ui[other].htmlLang} lang={ui[other].htmlLang} aria-label={t.switchLangLabel}>
+          {t.switchLang}
+        </a>
+        <button type="button" class:list={['directory-button', { 'when-narrow': sidebar }]} data-open-directory>
+          <Icon name="list" /><span>{t.directory}</span>
+        </button>
+      </div>
+    </header>
+
+    {
+      sidebar ? (
+        <div class="shell">
+          <aside class="sidebar">
+            <Directory lang={lang} current={path} />
+          </aside>
+          <main id="main">
+            <slot />
+          </main>
+        </div>
+      ) : (
+        <main id="main" class="wide">
+          <slot />
+        </main>
+      )
+    }
+
+    <footer class="footer">
+      <p>© {new Date().getFullYear()} Allen Hao</p>
+      <p class="counter">
+        <span id="busuanzi_container_site_pv">{t.views} <span id="busuanzi_value_site_pv"></span></span>
+        <span id="busuanzi_container_site_uv">{t.visitors} <span id="busuanzi_value_site_uv"></span></span>
+      </p>
+      <nav>
+        <a href="https://github.com/haozixin">GitHub</a>
+        <a href="https://www.linkedin.com/in/allen-zixin-hao">LinkedIn</a>
+        <a href="https://www.youtube.com/@bobo-y4n7w">YouTube</a>
+        <a href="mailto:allen.zxh@outlook.com">Email</a>
+        <a href={href(lang, 'feed.xml')}>RSS</a>
+      </nav>
+    </footer>
+
+    <dialog id="directory" class="drawer" aria-label={t.directory}>
+      <div class="drawer-head">
+        <nav class="drawer-nav">
+          {nav.map(([to, label]) => <a href={href(lang, to)}>{label}</a>)}
+        </nav>
+        <button type="button" class="icon-button" data-close aria-label={t.close}><Icon name="close" /></button>
+      </div>
+      <Directory lang={lang} current={path} />
+    </dialog>
+    <SearchDialog lang={lang} />
+
+    <script>
+      const drawer = document.querySelector<HTMLDialogElement>('#directory')!;
+      document.querySelector('[data-open-directory]')!.addEventListener('click', () => drawer.showModal());
+
+      document.querySelectorAll('dialog').forEach((dialog) => {
+        dialog.addEventListener('click', (event) => {
+          const target = event.target as Element;
+          // The dialog itself is only hit when the backdrop is clicked.
+          if (target === dialog || target.closest('[data-close], a')) dialog.close();
+        });
+      });
+    </script>
+    <script is:inline async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  </body>
+</html>

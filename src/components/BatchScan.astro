@@ -1,0 +1,125 @@
+---
+// Hero illustration: one photo of a sheet of labels, read in a single pass. Two labels
+// are missed, then picked up by a second shot, as in the real batch-scanning flow.
+import { href, ui, type Lang } from '../i18n';
+
+interface Props {
+  /** Link the caption to the case study. Off inside the case study itself. */
+  link?: boolean;
+}
+const { link = true } = Astro.props;
+const lang = (Astro.currentLocale ?? 'en') as Lang;
+const t = ui[lang];
+---
+
+<figure class="figure">
+  <canvas data-batch style="aspect-ratio: 1 / 0.76" data-count={t.batchCount} aria-hidden="true"></canvas>
+  <figcaption>{t.batchCaption}{link && <a href={href(lang, 'Inform_Ag_Batch_Scanning/')}>{t.batchLink}</a>}</figcaption>
+</figure>
+
+<script>
+  import { colors, FIGURE_FONT, grain, playFigure } from '../lib/figure';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-batch]')!;
+  const { accent, coral, tissue } = colors();
+  const COLUMNS = 9;
+  const ROWS = 6;
+  const MODULES = 9;
+  const SWEEP = 4200;
+  const RETRY = SWEEP + 1500;
+  const HOLD = 4300;
+  const MISSED = new Set([15, 41]);
+
+  interface Label {
+    x: number;
+    y: number;
+    /** Dark modules of the code, as column and row. */
+    modules: [number, number][];
+  }
+
+  /** A made-up QR-style pattern: three corner markers plus noise. */
+  function pattern(index: number) {
+    const modules: [number, number][] = [];
+    const last = MODULES - 1;
+    for (let j = 0; j < MODULES; j++) {
+      for (let i = 0; i < MODULES; i++) {
+        // Distance into each corner marker; the bottom right corner has none.
+        const markers = [[i, j], [last - i, j], [i, last - j]] as const;
+        const marker = markers.find(([a, b]) => a < 4 && b < 4);
+        const dark = marker ? marker[0] < 3 && marker[1] < 3 && !(marker[0] === 1 && marker[1] === 1) : grain(i + index * 13, j + index * 7) > 0.5;
+        if (dark) modules.push([i, j]);
+      }
+    }
+    return modules;
+  }
+  const patterns = Array.from({ length: COLUMNS * ROWS }, (_, index) => pattern(index));
+
+  let labels: Label[] = [];
+  let width = 0;
+  let sheet = 0;
+  let cell = 0;
+  let size = 0;
+
+  function layout(w: number, h: number) {
+    width = w;
+    cell = width / COLUMNS;
+    size = cell * 0.66;
+    sheet = cell * ROWS;
+    labels = patterns.map((modules, index) => ({
+      x: (index % COLUMNS) * cell + (cell - size) / 2,
+      y: Math.floor(index / COLUMNS) * cell + (cell - size) / 2,
+      modules,
+    }));
+    // The counter sits in the strip left below the sheet.
+    counterY = sheet + (h - sheet) / 2;
+  }
+  let counterY = 0;
+
+  function brackets(ctx: CanvasRenderingContext2D, { x, y }: Label) {
+    const gap = cell * 0.08;
+    const arm = size * 0.2;
+    const [left, top, right, bottom] = [x - gap, y - gap, x + size + gap, y + size + gap];
+    ctx.beginPath();
+    for (const [cx, cy, dx, dy] of [[left, top, 1, 1], [right, top, -1, 1], [left, bottom, 1, -1], [right, bottom, -1, -1]] as const) {
+      ctx.moveTo(cx + dx * arm, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * arm);
+    }
+    ctx.stroke();
+  }
+
+  function draw(ctx: CanvasRenderingContext2D, elapsed: number) {
+    const line = Math.min(1, elapsed / SWEEP) * sheet;
+    const scanning = elapsed < SWEEP;
+    const step = size / MODULES;
+    let read = 0;
+
+    labels.forEach((label, index) => {
+      const passed = !scanning || label.y + size < line;
+      const missed = MISSED.has(index) && elapsed < RETRY;
+      const found = passed && !missed;
+      if (found) read++;
+      const near = scanning ? Math.max(0, 1 - Math.abs(label.y + size / 2 - line) / cell) : 0;
+      ctx.fillStyle = ctx.strokeStyle = found ? accent : passed ? coral : tissue;
+      ctx.globalAlpha = passed ? 1 : 0.42 + near * 0.4;
+      for (const [i, j] of label.modules) {
+        ctx.fillRect(label.x + i * step, label.y + j * step, step * 0.84, step * 0.84);
+      }
+      ctx.lineWidth = 1.25;
+      if (passed) brackets(ctx, label);
+    });
+
+    ctx.globalAlpha = 1;
+    if (scanning) {
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, line, width, 1.5);
+    }
+    ctx.fillStyle = read === labels.length ? accent : tissue;
+    ctx.font = `500 ${Math.max(13, width * 0.028)}px ${FIGURE_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(canvas.dataset.count!.replace('{n}', `${read} / ${labels.length}`), width / 2, counterY);
+  }
+
+  playFigure(canvas, { aspect: 0.76, duration: RETRY + HOLD, layout, draw });
+</script>

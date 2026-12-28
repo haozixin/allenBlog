@@ -1,0 +1,60 @@
+---
+title: "墨尔本大学科研项目"
+description: "硕士阶段的科研：自动分析腹部 CT 中的肾肿瘤，附完整的研究计划和论文。"
+date: 2024-02-27
+category: research
+tags: [Computer Vision, Healthcare, Machine Learning]
+---
+
+import Pdf from '../../../components/Pdf.astro';
+
+深度神经网络的兴起，大幅提升了医学图像分割的性能。本项目旨在探索如何自动分析腹部计算机断层扫描（CT）图像中的肾肿瘤。我们从肾脏的语义分割入手，目标是识别肾肿瘤和肾脏的子结构（如皮质、髓质），为诊断和治疗决策的自动推理提供支持。
+
+**研究课题：** 腹部 CT 图像中肾癌表现的自动分析（Brian Chapman）
+
+**导师：** Brian Chapman
+
+## 研究计划
+
+<Pdf src="images/2024-02-01-unimelb_research_project/Research Proposal_v2.pdf" />
+
+## 学位论文
+
+<Pdf src="images/2024-02-01-unimelb_research_project/COMP90055_Thesis_finalv2.pdf" />
+
+## 研究过程中的部分启发
+
+以下启发来自文献综述。
+
+1. 原始的就是更好的。
+    - 我们认为，去掉许多网络设计中多余的修饰，专注于其他方面，可以提高方法的性能和通用性 [1]。
+    - 大量实验表明，原始的 U-Net 网络通常比它的变体更稳健 [4]。
+    - 尽管有多个团队尝试改进，朴素的“nnU-Net”仍然表现最好 [6]。
+
+2. 非模型方面的优化非常重要。
+    - 其余相互依赖的选择，包括具体架构、预处理、训练、推理和后处理，往往导致 U-Net 作为基准时表现不佳。此外，如果网络没有针对当前任务充分优化，就很容易证明旨在提升性能的架构调整是有效的，因为改进空间本来就很大。然而在我们自己的初步实验中，这些调整并没有改善充分优化后的网络的分割结果，因此不太可能推进最先进水平。这让我们相信，分割方法中非模型因素的影响更大，却被严重低估 [1]。
+    - 在 KiTS19 挑战赛前 15 名中，不使用任何常见的架构修改（如残差连接 [26, 10]、密集连接 [18, 15]、注意力机制 [30] 或空洞卷积 [5, 24]），是在 KiTS 任务上取得好成绩的必要条件 [2]。
+    - 文献中提出的架构扩展带来的性能提升，可能无法推广到其原本数据集之外，因为超参数配置的质量往往会掩盖架构修改的真实效果 [2]。
+    * Litjens 等人得出结论：“确切的架构并不是获得良好解决方案的最重要决定因素”[3]
+    * Isensee 等人的获胜方案主要关注数据预处理，而不是新颖的架构或优化算法 [6]。
+
+3. nnU-net 的感受野有限 [1]。改进点：增大感受野。
+nnU-net 中的 3D U-net 受可用 GPU 显存限制，只能在图像块上训练 [1]。改进点：用全尺寸图像训练该框架。
+
+4. 为了解决前景与背景不平衡的问题，可以考虑级联分割 [5]。
+
+### 参考文献
+
+1. Isensee, F., Petersen, J., Klein, A., Zimmerer, D., Jaeger, P. F., Kohl, S., ... & Maier-Hein, K. H. (2018). nnu-net: Self-adapting framework for u-net-based medical image segmentation. arXiv preprint arXiv:1809.10486.
+2. Isensee, F., Jaeger, P. F., Kohl, S. A., Petersen, J., & Maier-Hein, K. H. (2021). nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. Nature methods, 18(2), 203-211.
+3. Litjens, G., Kooi, T., Bejnordi, B. E., Setio, A. A. A., Ciompi, F., Ghafoorian, M., ... & Sánchez, C. I. (2017). A survey on deep learning in medical image analysis. Medical image analysis, 42, 60-88.
+4. Liu, J., Yildirim, O., Akin, O., & Tian, Y. (2023). AI-driven robust kidney and renal mass segmentation and classification on 3D CT images. Bioengineering, 10(1), 116.
+5. Abdelrahman, A., & Viriri, S. (2023). Efficientnet family u-net models for deep learning semantic segmentation of kidney tumors on ct images. Frontiers in Computer Science, 5, 1235622.
+6. Heller, N., Isensee, F., Maier-Hein, K. H., Hou, X., Xie, C., Li, F., ... & Weight, C. (2021). The state of the art in kidney and kidney tumor segmentation in contrast-enhanced CT imaging: Results of the KiTS19 challenge. Medical image analysis, 67, 101821.
+
+## 未来改进
+
+1. 尝试其他数据集和不同的调参方案，扩展网络的功能、泛化能力和通用性，并增强其稳健性。
+2. 调优：预处理（如重采样和标准化）、训练（如损失函数、优化器设置和数据增强）、推理（如基于图像块的策略，以及通过测试时增强进行模型集成），还可以包括后处理（如适用时进行单连通分量分析）。
+3. 加大在非架构方面的投入。在分割方法中，数据处理和训练策略等非架构因素的影响可能比架构本身更大，却常常被严重低估。
+4. 进行更多消融实验。

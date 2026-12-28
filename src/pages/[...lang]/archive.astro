@@ -1,0 +1,62 @@
+---
+import PostRow from '../../components/PostRow.astro';
+import { CATEGORIES, langPaths, ui, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/posts';
+
+export const getStaticPaths = () => langPaths();
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const posts = await getPosts(lang);
+const years = [...new Set(posts.map((post) => post.data.date.getUTCFullYear()))];
+const count = (category: string) => posts.filter((post) => post.data.category === category).length;
+---
+
+<Base lang={lang} path="archive/" title={t.posts} description={t.archiveIntro}>
+  <header class="page-head">
+    <h1>{t.posts}</h1>
+    <p>{t.archiveIntro}</p>
+  </header>
+  <nav class="filters" aria-label={t.posts}>
+    <a href="#all" aria-current="true">{t.all} <span>{posts.length}</span></a>
+    {CATEGORIES.map((category) => <a href={`#${category}`}>{t.categories[category]} <span>{count(category)}</span></a>)}
+  </nav>
+  {
+    years.map((year) => (
+      <section class="year">
+        <h2>{year}</h2>
+        <ul class="post-list">
+          {posts
+            .filter((post) => post.data.date.getUTCFullYear() === year)
+            .map((post) => (
+              <PostRow lang={lang} post={post} />
+            ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>
+
+<script>
+  // The filter lives in the URL hash, so directory headings can link straight to a category.
+  const filters = [...document.querySelectorAll<HTMLAnchorElement>('.filters a')];
+
+  function apply() {
+    const active = filters.find((filter) => filter.hash === location.hash) ?? filters[0]!;
+    const category = active.hash.slice(1);
+    for (const filter of filters) {
+      if (filter === active) filter.setAttribute('aria-current', 'true');
+      else filter.removeAttribute('aria-current');
+    }
+    for (const year of document.querySelectorAll<HTMLElement>('.year')) {
+      const rows = [...year.querySelectorAll<HTMLElement>('.post-row')];
+      for (const row of rows) row.hidden = category !== 'all' && row.dataset.category !== category;
+      year.hidden = rows.every((row) => row.hidden);
+    }
+  }
+  window.addEventListener('hashchange', apply);
+  apply();
+</script>

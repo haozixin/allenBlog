@@ -1,0 +1,66 @@
+---
+title: "Reading 50+ Codes from One Photo"
+description: "Replacing one-by-one scanning with a single photo, and handling codes that are new, repeated or already belong somewhere else."
+date: 2026-12-28
+category: case
+tags: [Flutter, Computer Vision, .NET]
+featured: 2
+result: Up to 54 codes in one photo
+caseStudy:
+  role: The recognition flow, mobile interaction, and handling of unknown codes and conflicts
+  stack: Flutter, image segmentation, two recognition engines, ASP.NET Core
+  outcome: Up to 54 codes from one photo in testing, in about 2 to 3 seconds online. Live in the Android and Apple app stores
+---
+
+import Flow from '../../../components/Flow.astro';
+import BatchScan from '../../../components/BatchScan.astro';
+
+## The problem
+
+A harvest involves a lot of containers, and a single load can carry up to 21 lugs. Scanning, recording and moving them one at a time is slow.
+
+The goal was direct: take one photo and read every code in it, at least 50 at a time.
+
+<BatchScan link={false} />
+
+## How recognition works
+
+<Flow
+  steps={[
+    ['Photo', 'Capture the whole batch'],
+    ['Cut', 'Split it into smaller pieces'],
+    ['Enlarge', 'Make dense codes readable'],
+    ['Read', 'Run two engines together'],
+    ['Retake', 'Photograph anything missed'],
+  ]}
+/>
+
+With dozens of codes on one A4 sheet, each covers only a small part of the photo, and reading it directly misses many. So I cut the image up, enlarged parts of it, and ran two recognition engines on the pieces.
+
+Even good recognition misses some. Rather than chase a perfect first pass, I made recovery easy: if something is missed, take another photo. I also smoothed out the flicker and transitions during recognition, so it is more comfortable to use.
+
+## The harder part comes after
+
+Reading 50 codes is only the first step, because those 50 codes may be in very different situations.
+
+**Some have never been seen before.** Filling in details one by one would bring back the original problem. New codes go straight into a create flow, where one set of details can be applied to many objects, online or offline. Records with missing details are not uploaded as they are.
+
+**Some are scanned twice.** The system recognises them and tells the worker, instead of counting them again.
+
+**Some already belong to another batch.** It could be a mistake, or a real move, and the system shouldn't guess. The screen shows where the object belongs now, and the worker confirms whether to move it.
+
+**Some were created on another phone while offline.** The order of scanning and the order of creation don't match, so the flow supports matching an existing object or merging by hand, with the history kept.
+
+In the end, I brought single and batch scanning under the same logic. Whether you scan one code or fifty, the same situation should give the same result.
+
+## Changing it with the people using it
+
+We worked with the business, testing and field teams and looked at how loads actually move. Receiving is one example. Creating an object, choosing its batch and setting its location used to mean moving between screens. I joined them into one flow, and batches can now be given a name.
+
+## The result
+
+- In testing, one photo read up to **54 codes**, in about **2 to 3 seconds** online.
+- Field feedback on transfers and duplicate detection was good.
+- The feature is live with Harvest in the Android and Apple app stores, and was released in OPS on the web as well.
+
+These numbers come from test samples. Real results depend on light, label quality and the phone, so I don't treat them as a guarantee for every environment.

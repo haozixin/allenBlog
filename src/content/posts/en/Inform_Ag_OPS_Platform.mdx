@@ -1,0 +1,39 @@
+---
+title: "A Farm Platform Where Last Year's Report Stays Last Year's"
+description: "Historical data, time zones, number precision and reports in GrowData OPS: the details that decide whether people trust a system."
+date: 2026-12-28
+category: case
+tags: [.NET, SQL Server, Web Development]
+featured: 4
+result: Reports that keep their history
+caseStudy:
+  role: Feature improvements, bug fixes, validation of historical reports, breaking down requirements and supporting releases
+  stack: C#, ASP.NET Core, REST API, SQL Server, EF Core
+  outcome: Delivered improvements to time zones, precision, printing and reports, and helped validate the historical snapshot feature
+---
+
+GrowData OPS is the platform farms use for daily management. Fertilising, fertigation and spraying are all recorded in it. The work here is rarely spectacular. Mostly it is about getting details right. Farms make decisions from these records, and after one wrong number it is hard to trust the system again.
+
+## History shouldn't be rewritten
+
+Say a block grew variety A last year and grows variety B this year. When you open last year's fertiliser report today, which one should it show?
+
+A, of course. But if the report reads the block's **current** details, it shows B, as if B had been fertilised last year.
+
+The answer is a snapshot. When the record is made, the crop and variety at that moment are frozen with it, and later changes don't affect old reports. I took part in validating this feature. We changed blocks, varieties and crops, then checked that the page, filters, API, database and PDF all still showed what was true at the time.
+
+## Small issues, real effects
+
+**Time zones.** The browser, the farm and the report may each be in a different one, so the same record could appear on two different days. I made date display consistent and gave farms a clear default time zone.
+
+**Number precision.** One decimal place more or less in an application rate becomes a real difference across a large area.
+
+**Weather data.** The system uses the farm's own coordinates first, then those of the weather device. If neither exists, it says "Not available" instead of showing a number that looks fine but isn't.
+
+**Record numbers.** Some historical data was imported in bulk, bypassing the back-end logic that generates numbers. I proposed moving that rule into the database, so that data follows the same rule however it arrives.
+
+## From one sentence to a task that can be done
+
+Feedback often arrives as a single sentence, such as "the date is wrong". I first find out which device, which page and what the person expected. Then I break it into tasks that can be tracked and accepted, and agree with product and testing on what is included now and what comes later.
+
+I also help maintain the Admin Panel. I investigated why different types of account saw different data, and mapped how permissions work across the page, the API and the database.

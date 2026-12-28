@@ -1,4 +1,27 @@
-# jekyll local file
-.jekyll*
-_site
+# Dependencies
+node_modules/
 
+# Build output
+dist/
+.astro/
+
+# Leftovers from the old Jekyll site
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# Private source material. This repository is public: never commit it.
+/docs/
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
+
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/

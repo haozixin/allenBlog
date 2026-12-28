@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import profile from '../../assets/profile.png';
+import BatchScan from '../../components/BatchScan.astro';
+import Icon from '../../components/Icon.astro';
+import Phrase from '../../components/Phrase.astro';
+import PostRow from '../../components/PostRow.astro';
+import WorkList from '../../components/WorkList.astro';
+import { asset, href, langPaths, ui, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { getPosts, postPath } from '../../lib/posts';
+
+export const getStaticPaths = () => langPaths();
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const posts = await getPosts(lang);
+const featured = posts
+  .filter((post) => post.data.featured)
+  .sort((a, b) => a.data.featured! - b.data.featured!);
+const cases = featured.filter((post) => post.data.category === 'case');
+const projects = featured.filter((post) => post.data.category !== 'case');
+const recent = posts.filter((post) => !post.data.featured).slice(0, 5);
+const experience = posts.filter((post) => post.data.experience);
+---
+
+<Base lang={lang} path="" sidebar={false}>
+  <section class="hero">
+    <div class="hero-text">
+      <div class="who">
+        <Image src={profile} alt="" width={56} height={56} fit="cover" position="top" densities={[1, 2]} loading="eager" />
+        <p><strong>Allen Hao</strong>{t.heroKicker}</p>
+      </div>
+      <h1><Phrase text={t.heroTitle} /></h1>
+      <p class="lead">{t.heroText}</p>
+      <div class="actions">
+        <a class="button primary" href={href(lang, 'archive/')}>{t.readPosts}</a>
+        <a class="button" href={asset('cv.pdf')}>{t.viewCv}</a>
+        <div class="social">
+          <a href="https://github.com/haozixin" aria-label="GitHub"><Icon name="github" /></a>
+          <a href="https://www.linkedin.com/in/allen-zixin-hao" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+          <a href="https://www.youtube.com/@bobo-y4n7w" aria-label="YouTube"><Icon name="youtube" /></a>
+          <a href="mailto:allen.zxh@outlook.com" aria-label="Email"><Icon name="mail" /></a>
+        </div>
+      </div>
+    </div>
+    <BatchScan />
+  </section>
+
+  <section class="block">
+    <h2>{t.cases}</h2>
+    <p class="intro">{t.casesIntro}</p>
+    <WorkList lang={lang} posts={cases} />
+  </section>
+
+  <div class="block background">
+    <section>
+      <h2>{t.experience}</h2>
+      <ol class="timeline">
+        {
+          experience.map((post) => (
+            <li>
+              <p class="period">{post.data.experience!.period}</p>
+              <h3><a href={href(lang, postPath(post))}>{post.data.experience!.org}</a></h3>
+              <p>{post.data.experience!.role}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+    <section>
+      <h2>{t.education}</h2>
+      <ul class="degrees">
+        {
+          t.degrees.map(({ school, degree, note }) => (
+            <li>
+              <h3>{school}</h3>
+              <p>{degree}</p>
+              {note && <p class="note">{note}</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="block">
+    <h2>{t.selected}</h2>
+    <WorkList lang={lang} posts={projects} />
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>{t.recent}</h2>
+      <a href={href(lang, 'archive/')}>{t.allPosts} ({posts.length})</a>
+    </div>
+    <ul class="post-list">
+      {recent.map((post) => <PostRow lang={lang} post={post} />)}
+    </ul>
+  </section>
+</Base>
