@@ -21,7 +21,7 @@ const en = {
   htmlLang: 'en',
   siteTitle: "Allen's blog",
   siteDescription:
-    'Allen Hao: software developer in Melbourne who understands machine learning and uses AI to do engineering work.',
+    'Allen Hao: software developer in Melbourne with a Master of IT focused on AI from the University of Melbourne.',
   skip: 'Skip to content',
   posts: 'Posts',
   tags: 'Tags',
@@ -35,7 +35,7 @@ const en = {
   // One entry per line.
   heroTitle: ['Hard problem?', 'Steady delivery?', 'Talk to me.'],
   heroText:
-    'I develop software, understand machine learning and deep learning, and use AI to do real engineering work. At Inform Ag, I build mobile apps and back-end systems for farms, including a scanning app that keeps working without a signal.',
+    'I focused on AI in my Master of IT at the University of Melbourne, and now use it to do real engineering work. At Inform Ag, I build mobile apps and back-end systems for farms, including a scanning app that keeps working without a signal.',
   belief: ['I believe there is no job today that a person and AI can’t get done together.'],
   beliefText: 'AI brings speed and reach. I bring the judgement, the checking and the responsibility for the result.',
   contact: 'Email me',
@@ -60,7 +60,7 @@ const en = {
     },
     {
       title: 'Understanding the models',
-      text: 'I know the foundations of machine learning and deep learning, and have trained models myself. My kidney tumour segmentation model ranked 23rd on the KiTS2019 leaderboard.',
+      text: 'My Master of IT at the University of Melbourne focused on AI. I know the foundations of machine learning and deep learning, and have trained models myself. My kidney tumour segmentation model ranked 23rd on the KiTS2019 leaderboard.',
       link: 'Read about the model',
       path: 'Medical_Image_Segmentation_conference_paper_publishment/',
     },
@@ -91,9 +91,10 @@ const en = {
     {
       school: 'The University of Melbourne',
       degree: 'Master of IT, focusing on AI',
-      note: "Graduated with distinction. Dean's List 2023.",
+      note: 'Graduated with Distinction. Dean’s Honours List 2023 (top 5% of coursework master’s students).',
+      proof: 'View the Dean’s letter',
     },
-    { school: 'Monash University', degree: 'Bachelor of IT, Software Development', note: '' },
+    { school: 'Monash University', degree: 'Bachelor of IT, Software Development', note: '', proof: '' },
   ],
   recent: 'Recent posts',
   allPosts: 'All posts',
@@ -125,7 +126,7 @@ const en = {
 const zh: typeof en = {
   htmlLang: 'zh-CN',
   siteTitle: 'Allen 的博客',
-  siteDescription: 'Allen Hao，墨尔本的软件开发者，懂机器学习，也用 AI 做工程。',
+  siteDescription: 'Allen Hao，墨尔本的软件开发者，墨尔本大学信息技术硕士，专注人工智能方向。',
   skip: '跳到正文',
   posts: '文章',
   tags: '标签',
@@ -138,7 +139,7 @@ const zh: typeof en = {
   heroKicker: 'Inform Ag，墨尔本',
   heroTitle: ['攻坚克难，请找我。', '稳定交付，请找我。'],
   heroText:
-    '我做软件开发，懂机器学习和深度学习，也用 AI 做工程化的事情。现在我在 Inform Ag 为农场开发手机 App 和后台系统，包括没有信号也能用的扫码应用。',
+    '我是墨尔本大学信息技术硕士，专注人工智能方向，也用 AI 做工程化的事情。现在我在 Inform Ag 为农场开发手机 App 和后台系统，包括没有信号也能用的扫码应用。',
   belief: ['我相信，目前没有', '“人 + AI”办不到的工作。'],
   beliefText: 'AI 带来速度和广度，我负责判断、验证，并对结果负责。',
   contact: '给我发邮件',
@@ -163,7 +164,7 @@ const zh: typeof en = {
     },
     {
       title: '懂模型的原理',
-      text: '我理解机器学习和深度学习的基础，也亲手训练过模型。我做的肾脏肿瘤分割模型，在 KiTS2019 排行榜上排第 23 名。',
+      text: '我在墨尔本大学读硕士时专注人工智能方向，理解机器学习和深度学习的基础，也亲手训练过模型。我做的肾脏肿瘤分割模型，在 KiTS2019 排行榜上排第 23 名。',
       link: '看这个模型',
       path: 'Medical_Image_Segmentation_conference_paper_publishment/',
     },
@@ -191,8 +192,13 @@ const zh: typeof en = {
   experience: '工作经历',
   education: '教育背景',
   degrees: [
-    { school: '墨尔本大学', degree: '信息技术硕士，人工智能方向', note: '以优异成绩毕业，入选 2023 年院长嘉许名单。' },
-    { school: '莫纳什大学', degree: '信息技术学士，软件开发专业', note: '' },
+    {
+      school: '墨尔本大学',
+      degree: '信息技术硕士，人工智能方向',
+      note: '以优异成绩（with Distinction）毕业，入选 2023 年院长荣誉名单，成绩在授课型硕士中排前 5%。',
+      proof: '查看院长来信',
+    },
+    { school: '莫纳什大学', degree: '信息技术学士，软件开发专业', note: '', proof: '' },
   ],
   recent: '最近文章',
   allPosts: '全部文章',

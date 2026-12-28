@@ -22,7 +22,7 @@ I'm originally from China and finished high school there. My first visit to Aust
 
 I later studied a Bachelor of IT at Monash University, majoring in Software Development. In my final semester, my team built a website for a real client, starting from their requirements and working through the whole Agile process.
 
-After that I did a Master of IT at the University of Melbourne, focusing on AI. I made the Dean's List for 2023, graduated with distinction, and placed in the top 5% in several Kaggle competitions. My thesis was on medical image segmentation, and the model I designed ranked 23rd on the KiTS2019 Challenge leaderboard.
+After that I did a Master of IT at the University of Melbourne, focusing on AI. I graduated with Distinction and made the Dean's Honours List for 2023, which recognises the top 5% of coursework master's students. I also placed in the top 5% in several Kaggle competitions. My thesis was on medical image segmentation, and the model I designed ranked 23rd on the KiTS2019 Challenge leaderboard.
 
 I also did two internships while studying: one in Shanghai, processing chip test data with Python, and one at a fintech company in Melbourne, writing back-end APIs and fixing unit tests.
 

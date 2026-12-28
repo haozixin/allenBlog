@@ -93,11 +93,12 @@ const experience = posts.filter((post) => post.data.experience);
       <h2>{t.education}</h2>
       <ul class="degrees">
         {
-          t.degrees.map(({ school, degree, note }) => (
+          t.degrees.map(({ school, degree, note, proof }) => (
             <li>
               <h3>{school}</h3>
               <p>{degree}</p>
               {note && <p class="note">{note}</p>}
+              {proof && <a href={asset('images/deans-honours-list-2023.png')}>{proof}</a>}
             </li>
           ))
         }

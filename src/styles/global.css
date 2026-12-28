@@ -172,6 +172,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .timeline h3 a:hover { color: var(--accent); }
 .degrees { display: grid; gap: 24px; }
 .degrees .note { margin-top: 4px; font-size: 0.9375rem; }
+.degrees a { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 0.9375rem; }
+.degrees a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Lists of posts */
 .page-head { max-width: 46rem; }
