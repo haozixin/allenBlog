@@ -33,7 +33,7 @@ const experience = posts.filter((post) => post.data.experience);
         <Image src={profile} alt="" width={56} height={56} fit="cover" position="top" densities={[1, 2]} loading="eager" />
         <p><strong>Allen Hao</strong>{t.heroKicker}</p>
       </div>
-      <h1><Phrase text={t.heroTitle} /></h1>
+      <h1>{t.heroTitle.map((line) => <span><Phrase text={line} /></span>)}</h1>
       <p class="lead">{t.heroText}</p>
       <div class="actions">
         <a class="button primary" href={href(lang, 'archive/')}>{t.readPosts}</a>
@@ -47,6 +47,25 @@ const experience = posts.filter((post) => post.data.experience);
       </div>
     </div>
     <BatchScan />
+  </section>
+
+  <section class="block strengths">
+    <div class="belief">
+      <h2>{t.belief.map((line) => <span><Phrase text={line} /></span>)}</h2>
+      <p>{t.beliefText}</p>
+      <a class="button" href="mailto:allen.zxh@outlook.com">{t.contact}</a>
+    </div>
+    <ul>
+      {
+        t.strengths.map(({ title, text, link, path }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <a href={href(lang, path)}>{link}</a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   <section class="block">

@@ -4,6 +4,18 @@ Farms often have no signal, so I have spent a lot of time on one problem: lettin
 
 I use AI coding tools such as Codex and Claude Code every day. They help me read unfamiliar code, get to a first version and run tests faster. How the data is stored, and whether a change is ready to ship, is still mine to think through.
 
+## When to come to me
+
+**When the problem is hard.** I believe there is no job today that a person and AI can't get done together. AI lets one person get into unfamiliar territory quickly and try more approaches. My part is to break the problem down, choose the direction and check the results until it is really solved.
+
+**When it has to be delivered reliably.** Getting something to run is only the start. I think through how to test it, how to release it, and how to go back if something goes wrong.
+
+**When you want AI in your everyday work.** I can build automated AI workflows that take over repetitive tasks, with checks and human approval built in. I understand the foundations of machine learning and deep learning and have trained my own models, so I know what AI is good at and when not to trust it completely.
+
+Whatever I'm working on, I start from the user's side: who they are, where they will use it, which step will slow them down, and what happens when something fails.
+
+If you have something like this in mind, [send me an email](mailto:allen.zxh@outlook.com).
+
 ## How I got here
 
 I'm originally from China and finished high school there. My first visit to Australia was as a high school student, for the World Science Conference in Brisbane. That is where my connection with this country began.

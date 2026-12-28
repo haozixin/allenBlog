@@ -119,7 +119,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .who p { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
 .who strong { display: block; color: var(--text); font-size: 1.0625rem; font-weight: 600; }
 .hero h1 { font-size: clamp(2.125rem, 1.2rem + 3vw, 3.5rem); letter-spacing: -0.035em; line-height: 1.08; }
-:lang(zh-CN) .hero h1 { letter-spacing: 0; line-height: 1.25; }
+:lang(zh-CN) .hero h1 { font-size: clamp(2.125rem, 0.85rem + 3vw, 3.5rem); letter-spacing: 0; line-height: 1.25; }
+.hero h1 span, .belief h2 span { display: block; }
 .lead { margin-top: 22px; max-width: 34em; color: var(--muted); font-size: 1.125rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
 .button { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-weight: 500; }
@@ -139,6 +140,19 @@ body:has(dialog[open]) { overflow: hidden; }
 .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .block-head a { color: var(--accent); }
 .block-head a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* What to come to me for: the belief stays in view beside the list */
+.strengths { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(32px, 6vw, 96px); align-items: start; }
+.belief { position: sticky; top: 104px; }
+.belief h2 { font-size: clamp(1.625rem, 0.6rem + 2.1vw, 2.25rem); line-height: 1.25; }
+:lang(zh-CN) .belief h2 { line-height: 1.4; }
+.belief p { margin: 16px 0 28px; max-width: 28em; color: var(--muted); }
+.strengths li { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.strengths li:first-child { padding-top: 0; }
+.strengths li:last-child { padding-bottom: 0; border: 0; }
+.strengths h3 { font-size: 1.3125rem; }
+.strengths li p { margin: 6px 0 10px; color: var(--muted); }
+.strengths li a { color: var(--accent); }
+.strengths li a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .intro { margin: -14px 0 12px; color: var(--muted); }
 .work li + li { border-top: 1px solid var(--line); }
 .work a { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.6fr) auto; gap: 32px; align-items: center; padding: 26px 0; }
@@ -265,7 +279,8 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
   .hero .figure { max-width: 520px; width: 100%; margin: 0 auto; }
-  .background { grid-template-columns: minmax(0, 1fr); }
+  .background, .strengths { grid-template-columns: minmax(0, 1fr); }
+  .belief { position: static; }
   .search-button span, .search-button kbd { display: none; }
   .tools .search-button { border: 0; }
 }
